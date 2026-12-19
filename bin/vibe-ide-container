@@ -30,17 +30,19 @@ if [[ -f "${prefix_file}" ]]; then
 fi
 
 dir_name="$(basename "${work_dir}")"
-container_name="vibe-acp-${dir_name//[^a-zA-Z0-9.-]/-}-${RANDOM}"
-vibe_home="${VIBE_HOME:-${HOME}/.vibe}"
+container_name="vibe-ide-${dir_name//[^a-zA-Z0-9.-]/-}-${RANDOM}"
+atc_home="${ATC_HOME:-${HOME}/.atc}"
 
 volumes=(
-  --volume "${vibe_home}:${vibe_home}:z"
+  --volume "${atc_home}:${atc_home}:z"
   --volume "${work_dir}:${work_dir}:z"
 )
 
 if [[ -d "${bin_drop_ins_dir}" ]]; then
   volumes+=( --volume "${bin_drop_ins_dir}:/usr/local/bin:ro,z" )
 fi
+
+default_entrypoint='["atc", "--ide"]'
 
 exec podman run \
   --rm \
@@ -56,6 +58,6 @@ exec podman run \
   --env COLORTERM \
   --hostname "${container_name}" \
   --name "${container_name}" \
-  --entrypoint "${ENTRYPOINT:-vibe-acp}" \
+  --entrypoint "${ENTRYPOINT:-${default_entrypoint}}" \
   localhost/vibe-sandbox \
     "${@}"

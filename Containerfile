@@ -1,15 +1,12 @@
-FROM quay.io/fedora/fedora-minimal:44
+FROM quay.io/fedora/fedora-minimal:45
 
-ARG USER_NAME='vibe'
+ARG USER_NAME='agent'
 ARG USER_ID='1000'
 
-ARG GROUP_NAME='vibe'
+ARG GROUP_NAME='agent'
 ARG GROUP_ID='1000'
 
 ARG HOME="/home/${USER_NAME}"
-ARG VIBE_HOME="${HOME}/.vibe"
-
-ARG VIBE_VERSION='>=2'
 
 RUN <<EOF
   set -euo pipefail
@@ -20,10 +17,9 @@ RUN <<EOF
     file \
     git \
     glibc-all-langpacks \
-    python \
+    java-25-openjdk-headless \
     ripgrep \
     tree \
-    uv \
     which
   microdnf clean all
   passwd --delete root
@@ -33,16 +29,25 @@ RUN <<EOF
   chown --recursive --verbose "${USER_ID}:${GROUP_ID}" "${HOME}"
   groupadd --gid "${GROUP_ID}" "${GROUP_NAME}"
   useradd --uid "${USER_ID}" --gid "${GROUP_ID}" --home "${HOME}" "${USER_NAME}"
+  mkdir --parents '/opt/atc/jars'
+  chown --recursive --verbose "${USER_NAME}:${GROUP_NAME}" '/opt/atc'
 EOF
 
 USER "${USER_NAME}"
 
-ENV PATH="${PATH}:${HOME}/.local/bin"
-ENV VIBE_HOME="${VIBE_HOME}"
+ENV LANG=C.UTF-8 \
+    LC_ALL=C.UTF-8 \
+    ATC_INSTALL_DIR='/opt/atc/bin' \
+    ATC_CACHE_DIR='/opt/atc/jars' \
+    ATC_CHECK_UPDATES=0 \
+    PATH="${PATH}:/opt/atc/bin:${HOME}/.local/bin"
 
 RUN <<EOF
   set -euo pipefail
-  vibe_install_log="${HOME}/vibe-install-log.txt"
-  touch "${vibe_install_log}"
-  uv tool install --no-cache "mistral-vibe${VIBE_VERSION}" 2>&1 | tee "${vibe_install_log}"
+  cd "${HOME}"
+  curl --proto '=https' --fail --location --max-redirs 1 'https://raw.githubusercontent.com/lampepfl/atc/refs/heads/main/atc' -o atc
+  chmod +x atc
+  ./atc setup
+  rm atc
+  atc --prompt '' || true
 EOF

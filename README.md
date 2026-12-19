@@ -1,6 +1,6 @@
 # Vibe Containers
 
-This project provides a containerized environment for running [Mistral Vibe](https://mistral.ai/products/vibe) open source coding agent CLI.
+This project provides a containerized environment for running [ATC](https://lampepfl.github.io/atc/) open source coding agent CLI.
 It includes a `Containerfile` and helper scripts to build and run containers with proper user permissions and a bit better security settings.
 
 ## Features
@@ -12,10 +12,10 @@ It includes a `Containerfile` and helper scripts to build and run containers wit
 
 ## Files
 
-- `Containerfile`: Dockerfile that builds a Fedora-based image with Mistral Vibe installed and a few CLI binaries.
+- `Containerfile`: Dockerfile that builds a Fedora-based image with ATC installed and a few CLI binaries.
 - `build`: Script to build the container image with proper user/group arguments.
-- `bin/vibe-container`: Script to run the Mistral Vibe container.
-- `bin/vibe-acp-container`: Script to run the Mistral Vibe ACP ([Agent Client Protocol](https://agentclientprotocol.com)) container.
+- `bin/vibe-container`: Script to run the ATC container.
+- `bin/vibe-ide-container`: Script to run the ATC container with compatible editor or IDE.
 
 ## Prerequisites
 
@@ -37,63 +37,44 @@ export PATH="${PATH}:/path/to/vibe-containers/bin"
 
 ### Build the Container
 
-With the latest version of Mistral Vibe:
+With the latest version of ATC:
 
 ```bash
 cd /path/to/vibe-containers
 ./build
 ```
 
-With PEP 440 version specifier:
-
-```bash
-cd /path/to/vibe-containers
-./build ==2.18.0
-```
-
 This will create a container image tagged as `vibe-sandbox` with your current user's UID and GID.
 
-### Run Mistral Vibe
+### Run ATC
 
 ```bash
 vibe-container
 ```
 
-This launches an interactive container with Mistral Vibe running in your current directory.
+This launches an interactive container with ATC running in your current directory.
 
 You can also specify a custom entrypoint, for example:
 
 ```bash
 ENTRYPOINT=ls vibe-container -ahlZ
 ```
-
-### Run Mistral Vibe ACP
+### Run ATC with compatible editor or IDE
 
 ```bash
-vibe-acp-container
+vibe-ide-container
 ```
 
-This launches an interactive container with Mistral Vibe ACP running in your current directory.
+This launches an interactive container with ATC running in your current directory.
 
-This script is for use with editors and IDEs with ACP support.
-For instance, you can add Vibe Container to [JetBrains IDEs](https://www.jetbrains.com/ides/) by creating the `~/.jetbrains/acp.json` file with the following contents:
-
-```json
-{
-  "default_mcp_settings": {},
-  "agent_servers": {
-    "Vibe Container": {
-      "command": "/path/to/vibe-containers/bin/vibe-acp-container"
-    }
-  }
-}
-```
+This script is for use with editors and IDEs that support ATC JSONL, such as editors with [ATC extension](https://marketplace.visualstudio.com/items?itemName=noti0na1.atc-vscode) installed.
 
 You can also specify a custom entrypoint, for example:
 
 ```bash
-ENTRYPOINT=ls vibe-acp-container -ahlZ
+ENTRYPOINT=ls vibe-ide-container -ahlZ
 ```
+
 
 ### Working Directory Validation
 
@@ -129,9 +110,8 @@ cp /path/to/custom-binary ~/.config/vibe-containers/drop-ins/bin/
 
 ### Environment Variables
 
-- `VIBE_HOME`: Path to the vibe configuration directory (defaults to `~/.vibe`).
 - `ENTRYPOINT`: Entrypoint executable.
-  Defaults to `vibe` for `vibe-container` and `vibe-acp` for `vibe-acp-container`.
+  Defaults to `atc` for `vibe-container` and `["atc", "--ide"]` for `vibe-ide-container`.
 
 ## How it Works
 
@@ -142,9 +122,8 @@ This is why host UID and GID are the same inside containers.
 ## Limitations
 
 - Currently, Vibe Containers narrow the filesystem access only.
-- Your project directory, as well as Mistral Vibe configuration and API key, will be writable inside containers.
+- Your project directory, as well as ATC configuration and OAUTH/API key, will be writable inside containers.
 - The agent can only run binaries that are accessible inside containers, which in this case means no SDKs.
-- The scripts assume that the `save_dir` in Mistral Vibe's `config.toml` is set to the effective value of `${VIBE_HOME:-${HOME}/.vibe}/logs/session`.
 - Containers ["don't contain as well as virtualization; they don't contain as well as separate systems"](https://www.youtube.com/watch?v=a9lE9Urr6AQ&t=806s).
 
 ## Security Features
@@ -170,7 +149,3 @@ This is why host UID and GID are the same inside containers.
 
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <https://www.gnu.org/licenses/>.
-
-## Disclaimer
-
-This project is in no way associated with or endorsed by [Mistral AI](https://mistral.ai).

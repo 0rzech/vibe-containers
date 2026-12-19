@@ -31,10 +31,10 @@ fi
 
 dir_name="$(basename "${work_dir}")"
 container_name="vibe-${dir_name//[^a-zA-Z0-9.-]/-}-${RANDOM}"
-vibe_home="${VIBE_HOME:-${HOME}/.vibe}"
+atc_home="${ATC_HOME:-${HOME}/.atc}"
 
 volumes=(
-  --volume "${vibe_home}:${vibe_home}:z"
+  --volume "${atc_home}:${atc_home}:z"
   --volume "${work_dir}:${work_dir}:z"
 )
 
@@ -57,6 +57,6 @@ exec podman run \
   --env COLORTERM \
   --hostname "${container_name}" \
   --name "${container_name}" \
-  --entrypoint "${ENTRYPOINT:-vibe}" \
+  --entrypoint "${ENTRYPOINT:-atc}" \
   localhost/vibe-sandbox \
     "${@}"
