@@ -8,7 +8,9 @@ ARG GROUP_ID='1000'
 
 ARG HOME="/home/${USER_NAME}"
 
-RUN <<EOF
+RUN --mount=type=tmpfs,target='/tmp' \
+    --mount=type=tmpfs,target='/var/tmp' \
+    --mount=type=tmpfs,target='/var/cache' <<EOF
   set -euo pipefail
   microdnf upgrade --assumeyes --setopt=install_weak_deps=0
   microdnf install --assumeyes --setopt=install_weak_deps=0 \
@@ -42,7 +44,9 @@ ENV LANG=C.UTF-8 \
     ATC_CHECK_UPDATES=0 \
     PATH="${PATH}:/opt/atc/bin:${HOME}/.local/bin"
 
-RUN <<EOF
+RUN --mount=type=tmpfs,target='/tmp' \
+    --mount=type=tmpfs,target='/var/tmp' \
+    --mount=type=tmpfs,target='/var/cache' <<EOF
   set -euo pipefail
   cd "${HOME}"
   curl --proto '=https' --fail --location --max-redirs 1 'https://raw.githubusercontent.com/lampepfl/atc/refs/heads/main/atc' -o atc
