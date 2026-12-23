@@ -49,5 +49,5 @@ RUN <<EOF
   chmod +x atc
   ./atc setup
   rm atc
-  atc --prompt '' || true
+  atc rebuild-cache
 EOF
